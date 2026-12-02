@@ -300,10 +300,10 @@ Do not reuse the old experiment's 96.67% as evidence for any new policy.
 
 None of these production changes is implemented by this audit.
 
-## 9. Automated validation
+## 9. Historical automated validation
 
-`tests/test_siglip_v23_audit.py` characterizes existing behavior rather than
-asserting that inactive confidence gates already work. It tests synthetic A/B
+The audit test suite characterized existing behavior rather than
+asserting that inactive confidence gates already work. It tested synthetic A/B
 reconstructions, all Positive/Negative categories, low confidence/margin,
 close Negatives, overrides/order, ties/boundaries, uniform unknown-like vectors,
 UI/rank/evidence mapping, reordered configuration, disabled competitor behavior,
@@ -312,12 +312,12 @@ source-extracted Standard anchor/summary/final gates with controlled field input
 
 Transport is mocked and no external network is contacted. Source-extracted
 business methods avoid DB/model initialization; this is not a live service test.
-The original V2.3 experiment parity and existing category tests also remain.
+The audit run also included the original V2.3 experiment parity and category tests.
 Results: 15 new audit tests; 25 SigLIP/category tests total; all 52 backend tests
 passed. API contract/timing tests passed 10 tests plus 4 subtests using stubbed
 model computation. Audit Python AST syntax and `git diff --check` passed.
 `git diff --exit-code -- project_backend/app project_frontend/src API_Service_Kaggle/app`
-returned success: there are no remaining tracked production changes. Only this
+returned success at the time of the audit. Only the audit
 report and the audit test file are new. Backend tests logged absent local database
 settings with default fallback; API tests emitted an existing AnyIO deprecation
 warning. These tests did not connect to Neon or run real inference. Actual runtime

@@ -73,28 +73,21 @@ and `regions`. REC output still has `text`, `confidence`, `engine`, `model`,
 `raw_text`, `normalized_text` and the existing diagnostic fields. Text cleanup,
 reading order, ROI mapping and batch boundaries are not changed.
 
-Unit tests parameterize version metadata (`v3`, `v4`, `v5`, `v6` and a custom
+Historical unit tests parameterized version metadata (`v3`, `v4`, `v5`, `v6` and a custom
 label) to prove the parser has no version whitelist; this does not claim that
 all those external models have been invoked or provisioned in this deployment.
 
-Tests cover the supplied DET fixture, confirmed container paths, legacy wrappers,
+Those tests covered the supplied DET fixture, confirmed container paths, legacy wrappers,
 explicit empty leaves, malformed/ambiguous responses, model identity, positional
 mapping in the existing internal multi-image contract, unchanged 60-item REC
 chunking, no parser retries, and Layout/Table/SigLIP isolation. HTTP client calls
-are mocked; no Model API is contacted.
+were mocked.
 
 Before asserting end-to-end multi-image compatibility for each Gateway version,
-capture a real Batch with at least two distinct images and a valid empty middle
+capture a real Batch with distinct images on either side of a valid empty
 result, then verify input/result ordering and per-image boundaries. The Backend
 preserves the supplied array order; it cannot prove that an unverified Gateway
 itself returned that order. Unknown structures fail explicitly rather than being
 guessed from model/version names.
 
-Run:
-
-```powershell
-cd project_backend
-python -m unittest discover -s tests -p "test_text_response_contract.py"
-python -m unittest discover -s tests -p "test_ocr_compact_response.py"
-python -m unittest discover -s tests
-```
+Run these checks in the test environment using the [manual application validation guide](../../docs/developer_handover/11_TESTING_DEPLOYMENT.md).

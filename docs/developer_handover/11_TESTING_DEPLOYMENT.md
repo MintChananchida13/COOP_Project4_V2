@@ -1,55 +1,32 @@
 ﻿# 11 — Testing และ Deployment
 
-## 1. ขอบเขตการทดสอบ
+## 1. ขอบเขตการตรวจรับ
 
-| ระดับ | ตรวจอะไร | สิ่งที่ต้องพร้อม |
-| --- | --- | --- |
-| Unit/regression | กฎ Matching, contracts, ROI mapping และ helpers | Python/Node dependencies ของ tests |
-| API integration | schema → route → service → DB/job/result | Backend และ DB แยกสำหรับทดสอบ |
-| Model integration | batch count, identity, outputs และ errors | Gateway ที่เข้าถึงได้ |
-| Model API source contracts | Gateway routing, leaf adapters, auth, queues และ upstream translation | API_Service dev dependencies/mocks ตาม test imports |
-| Browser flow | upload → detect → ROI → OCR → review/export/log | Frontend/Backend/DB/Gateway |
+ชุดส่งมอบ Frontend และ Backend ใช้การตรวจ build, HTTP health checks และการตรวจ workflow ด้วยมือบนฐานข้อมูลทดสอบ เริ่มระบบตาม [คู่มือติดตั้ง](03_INSTALLATION_CONFIGURATION.md) และเตรียม Gateway สำหรับขั้นตอน Detection และ OCR
 
-ชุด tests ใช้ mocks หลายจุด การผ่าน unit tests จึงไม่รับรอง Gateway availability หรือ accuracy ของเอกสารจริง การจัดทำเอกสารนี้ตรวจ source และ examples โดยไม่ได้เริ่ม integration services
+## 2. ตรวจ build และการเชื่อมต่อ
 
-## 2. คำสั่ง Unit/Regression
-
-Backend tests ที่ยกตัวอย่างใช้ unittest จาก project_backend หลังติดตั้ง requirements:
+จาก `project_frontend` หลังตั้งค่า `NEXT_PUBLIC_API_URL` ให้ตรงกับ environment ทดสอบ:
 
 ```powershell
-cd D:\coop\COOP_Project4_New\project_backend
-..\.venv\Scripts\python.exe -m unittest discover -s tests -p test_staged_verification.py
-..\.venv\Scripts\python.exe -m unittest discover -s tests -p test_text_anchor_matching.py
-..\.venv\Scripts\python.exe -m unittest discover -s tests -p test_text_response_contract.py
-```
-
-Frontend จาก project_frontend หลัง npm ci:
-
-```powershell
+npm ci
 npm run lint
 npm run build
-node --test tests/templatePollingCancellation.test.cjs
 ```
 
-package.json ไม่มี npm test script ไม่ควรใช้คำสั่งนั้นโดยสมมติว่ามี Test files บางตัวมีวิธี compile/load ต่างกัน ให้เปิดไฟล์ก่อนเลือก runner รวม ไม่อ้างว่า node --test tests/* ใช้ได้กับทุกไฟล์
+เปิด Frontend ด้วย `npm run start` แล้วตรวจ Backend จาก PowerShell โดยปรับ URL ให้ตรงกับเครื่องที่รัน:
 
-| งานที่แก้ | Test files ที่เกี่ยวข้อง |
-| --- | --- |
-| Matching stages/winner | test_staged_verification.py, test_admin_anchor_detection.py |
-| Confirmed images | test_confirmed_images_detection.py, templatePollingCancellation.test.cjs |
-| Text contract | test_text_response_contract.py |
-| Text matching | test_text_anchor_matching.py |
-| ROI/Template mapping | templateRoiLoading.test.cjs, roiSelection.test.mjs |
-| Publish | test_anchor_publish.py, test_prepublish_active_ranking.py |
-| Logs/images | test_processing_log_images.py |
+```powershell
+Invoke-RestMethod http://localhost:8000/health
+Invoke-RestMethod http://localhost:8000/health/db
+Invoke-RestMethod http://localhost:8000/health/models
+```
 
-ไฟล์ที่ตารางย่อไม่ได้ใส่ path เต็มอยู่ใน project_backend/tests หรือ project_frontend/tests ตามนามสกุล ไม่ใช้ผลเก่าจากเอกสารอื่นแทนผลรันหลังแก้ไข
-
-API_Service ใช้ pytest/httpx จาก requirements-dev.txt แยกจาก Backend tests ตัวอย่างชุดที่อ้างถึงอยู่ tests/test_public_api_contract.py, test_inference_adapters.py, test_service_topology.py และ test_upstream_security.py วิธีรันด้วย model API virtualenv อยู่ [คู่มือ 13](13_MODEL_API_SERVICE.md) ใช้ test/development environment และตรวจ imports/fixtures ก่อนรัน ไม่ใช้ readiness/inference แทน unit test
+ตรวจว่า Backend ตอบและรายงานการเชื่อมต่อฐานข้อมูลได้ ตรวจสถานะโมเดลที่ workflow ต้องใช้ แล้วทดสอบ Detection และ OCR จากหน้าเว็บตามขั้นตอนถัดไป
 
 ## 3. Integration และ Smoke Test ตามลำดับ
 
-1. ตรวจ /health, /health/db และ config ของ /health/models
+1. ยืนยันว่า Frontend เปิดได้และ Backend health checks ให้ผลตามข้อ 2
 2. เปิดหน้า Login ด้วย development account จาก session.ts ตรวจ route User/Admin
 3. เพิ่ม/ใช้ draft ใน DB ทดสอบ ตรวจภาพ Page และ ROI รวมทั้ง Text/Image Anchors
 4. รัน readiness และ prepublish detection ดู draft rank/active conflict ก่อน Publish
@@ -59,7 +36,7 @@ API_Service ใช้ pytest/httpx จาก requirements-dev.txt แยกจ�
 8. เปิด Processing Log ของ run เดียวกัน ตรวจภาพและ original/edited snapshots
 9. หากแก้ Maintenance/pending ให้ทดสอบ scheduled/active/apply และผลหลัง refresh cache
 
-ใช้ข้อมูลทดสอบที่อนุญาตให้เก็บใน DB/logs และแยกจากข้อมูลใช้งานจริง การทดสอบที่สร้าง Template, jobs และ logs มีการเขียนข้อมูล ไม่ใช่ read-only smoke ทุกข้อ
+ใช้เอกสารตัวอย่างและฐานข้อมูลทดสอบสำหรับขั้นตอนที่สร้าง Template, jobs และ logs บันทึก commit, environment, ผลแต่ละข้อ และหลักฐานหรือ job ID ถ้ามี ระบุข้อที่ข้ามพร้อมเหตุผล
 
 ## 4. เตรียม Deployment
 
@@ -109,9 +86,6 @@ API_Service มี rate limiter/caches/REC fair queue ต่อ process เพ�
 
 | Source | Symbol/บทบาท |
 | --- | --- |
-| [Staged tests](../../project_backend/tests/test_staged_verification.py) | StagedVerificationTests |
-| [Text contract tests](../../project_backend/tests/test_text_response_contract.py) | TextResponseContractTests |
-| [Polling tests](../../project_frontend/tests/templatePollingCancellation.test.cjs) | node:test และ TypeScript extraction |
 | [Package](../../project_frontend/package.json) | build/start/lint |
 | [Startup/shutdown](../../project_backend/main.py) | startup_warmup, shutdown_db_pool |
 | [Model tests](../../API_Service/tests/test_public_api_contract.py) / [Model adapters tests](../../API_Service/tests/test_inference_adapters.py) | Contract fixtures และ mocks |

@@ -115,14 +115,7 @@ is required. Fixed category initialization can delete legacy values and set
 existing foreign keys to null; review [category behavior](docs/SIGLIP_V23.md)
 and back up the DB before rollout.
 
-From `project_backend`, use the installed environment:
-
-```powershell
-python -m unittest discover -s tests -p 'test_siglip*.py'
-```
-
-These tests use fixtures/mocked logits; they do not establish live Gateway/model
-accuracy. For production, validate single/batch ordering, malformed and empty
+Use a test Gateway and sample documents to check image verification. For production, validate single/batch ordering, malformed and empty
 responses, optional gates and trace mismatch, then evaluate a labeled set of all
 positive classes and unknowns. No accuracy improvement or resource budget is
 claimed by this documentation review. Previous test counts/deploy claims from

@@ -96,7 +96,7 @@ LoginForm ตรวจ mockAccounts แล้ว writeAuthSession ลง localSt
 
 เมื่อแก้ Frontend ให้รักษา upload → detect → ROI → OCR → review/export/log flow, ใช้ Backend เป็นแหล่ง Maintenance และล้าง object URLs เมื่อสร้างภาพผ่าน blob URL ตามกติกาโครงการ
 
-คำสั่งพื้นฐานจาก project_frontend คือ npm run lint และ npm run build ชุด regression ที่ตรงกับงานอยู่ tests/ ดูตัวอย่างการรันใน [11](11_TESTING_DEPLOYMENT.md)
+คำสั่งพื้นฐานจาก project_frontend คือ npm run lint และ npm run build จากนั้นตรวจ User/Admin flow ตาม [ขั้นตอนตรวจรับด้วยมือ](11_TESTING_DEPLOYMENT.md)
 
 ## 8. Source References
 

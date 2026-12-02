@@ -11,7 +11,6 @@ COOP_Project4_New/
 │  ├─ src/user/                User components และ crop worker
 │  ├─ src/shared/              PDF, ROI, Canvas และ helpers
 │  ├─ src/types/               OCR types
-│  ├─ tests/                   Frontend regression/unit tests
 │  └─ public/                  Browser assets รวม OpenCV ที่ postinstall copy
 ├─ project_backend/
 │  ├─ main.py                  App, startup, OCR/Layout APIs และ job processing
@@ -21,8 +20,7 @@ COOP_Project4_New/
 │  ├─ app/auth/                Backend user/password/token helpers
 │  ├─ app/processing/          Detection และ ROI/OCR orchestration
 │  ├─ app/model_runtime/       HTTP-backed model adapters และ contracts
-│  ├─ scripts/                Processing Log image migration
-│  └─ tests/                   Backend tests
+│  └─ scripts/                Processing Log image migration
 ├─ API_Service/
 │  ├─ services/*/main.py       Gateway, pipeline และ leaf FastAPI apps
 │  ├─ inference/              Model selection/loading/predict

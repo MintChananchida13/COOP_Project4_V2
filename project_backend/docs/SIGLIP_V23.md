@@ -63,13 +63,4 @@ not executable setup instructions for this checkout.
 
 ## Verification
 
-```powershell
-cd project_backend
-python -m unittest discover -s tests -p 'test_siglip_v23*.py'
-python -m unittest discover -s tests -p 'test_siglip_v24.py'
-```
-
-Fixture tests cover comparison guards, active policy, malformed logits and
-category behavior; they do not measure real accuracy or validate a deployed
-Gateway. Previous pass counts and 58/60 experiment results are not current
-production evidence.
+Use an image-anchor template in the test environment. Check the expected category for a labeled matching image and the rejection outcome for an unrelated image. Follow the [manual application validation guide](../../docs/developer_handover/11_TESTING_DEPLOYMENT.md) to record results.

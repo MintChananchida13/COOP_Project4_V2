@@ -981,14 +981,9 @@ script มี recovery เมื่อเขียนผลไม่ได้ �
 # จาก project_frontend: scripts ที่ประกาศใน package.json
 npm run lint
 npm run build
-
-# จาก root: ตัวอย่าง unit tests ที่มีไฟล์อยู่จริง
-python -m pytest project_backend/tests/test_staged_verification.py
-python -m pytest project_backend/tests/test_text_response_contract.py
-python -m pytest project_backend/tests/test_text_anchor_matching.py
 ```
 
-package.json ไม่ได้ประกาศ npm test อย่าเพิ่มคำสั่งนั้นลง runbook โดยยังไม่ได้สร้าง script จริง การรัน Backend tests ต้องมี Python dependencies ตามไฟล์ทดสอบและ import chain ของชุดนั้น ไม่ถือว่า test ทุกตัวเป็น offline
+ตรวจ Backend health และ User/Admin flow ตาม [ขั้นตอนตรวจรับด้วยมือ](docs/developer_handover/11_TESTING_DEPLOYMENT.md)
 
 เมื่อแก้ behavior ให้ไล่ request DTO -> route -> service/helper -> DB/HTTP -> response -> Frontend mapper จนจบ อ่าน exception/early return/finally ด้วย หากแก้เอกสารอย่างเดียวตรวจลิงก์, symbol, schema inventory และ diff; ไม่รายงานว่าได้รัน inference หรือ end-to-end หากไม่ได้ทำ
 

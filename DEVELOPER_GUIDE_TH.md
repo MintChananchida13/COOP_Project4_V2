@@ -272,15 +272,7 @@ npm run lint
 npm run build
 ```
 
-จาก root ตัวอย่างชุดทดสอบที่เลือกตามงาน:
-
-```powershell
-python -m pytest project_backend/tests/test_staged_verification.py
-python -m pytest project_backend/tests/test_text_anchor_matching.py
-python -m pytest project_backend/tests/test_text_response_contract.py
-```
-
-ติดตั้ง dependencies ที่ชุดทดสอบใช้ก่อนรัน Frontend package.json ไม่มี npm test script คำสั่งข้างต้นเป็นวิธีตรวจ ไม่ใช่รายงานผลทดสอบของการแก้คู่มือครั้งนี้
+สำหรับ Backend ให้เริ่มระบบด้วยฐานข้อมูลทดสอบแล้วตรวจ `/health` และ `/health/db` จากนั้นตรวจ User/Admin flow ตาม [ขั้นตอนตรวจรับด้วยมือ](docs/developer_handover/11_TESTING_DEPLOYMENT.md)
 
 ### 7.3 ตรวจ flow หลังเปลี่ยน behavior
 

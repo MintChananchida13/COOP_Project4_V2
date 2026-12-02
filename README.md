@@ -236,6 +236,8 @@ Invoke-WebRequest http://localhost:8000/health/db -UseBasicParsing
 Invoke-WebRequest http://localhost:8000/health/models -UseBasicParsing
 ```
 
+For browser acceptance checks and recording results, follow the [manual Frontend and Backend validation guide](docs/developer_handover/11_TESTING_DEPLOYMENT.md).
+
 ## Important Files
 
 Backend:
