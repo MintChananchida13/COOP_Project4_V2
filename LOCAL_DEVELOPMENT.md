@@ -4,12 +4,13 @@ Source review: 2026-11-10 against this checkout. Documentation review only; no l
 
 ## Backend Environment
 
-Create `project_backend/.env.local` from `project_backend/env.local.example`.
+For the Docker setup, start with the [Docker handover guide](README_DOCKER.md). For separate processes, create `project_backend/.env.local` from `project_backend/env.local.example`. Set `DATABASE_URL` to a reachable PostgreSQL database and use an account that can create and update the application schema. Set `FRONTEND_URL` to the browser origin when using a custom frontend address. Set the Gateway base URL for Detection and OCR, and its key only if the Gateway requires it.
 
 ```env
 DATABASE_URL=postgresql://postgres:postgres@localhost:5432/ocr_studio
 GATEWAY_URL=http://127.0.0.1:8080
-MODEL_GATEWAY_API_KEY=replace-with-model-gateway-api-key
+MODEL_GATEWAY_API_KEY=
+FRONTEND_URL=http://localhost:3000
 DB_POOL_MIN_CONNECTIONS=1
 DB_POOL_MAX_CONNECTIONS=10
 DB_POOL_RECYCLE_SECONDS=300
@@ -137,7 +138,7 @@ python -m py_compile app\processing\published_template_cache.py
 
 ## Frontend
 
-Create `project_frontend/.env.local` from `project_frontend/env.local.example`.
+Create `project_frontend/.env.local` from `project_frontend/env.local.example`. Set `NEXT_PUBLIC_API_URL` to the Backend URL reachable from the browser. Restart the dev server after changes, or rebuild for a production build.
 
 ```env
 NEXT_PUBLIC_API_URL=http://localhost:8000

@@ -1,8 +1,14 @@
 # รัน OCR Studio ด้วย Docker
 
+## ไฟล์สำหรับส่งมอบเป็น ZIP
+
+แนบ `project_frontend/`, `project_backend/`, `compose.yaml`, `scripts/postgres/`, `database_seed/` สำหรับจุด mount ของ Compose, ไฟล์ `*.example` และคู่มือ ถ้าเครื่องมือ ZIP ข้ามโฟลเดอร์ว่าง Compose มี bind mount สำหรับโฟลเดอร์นี้อยู่แล้ว ฐานข้อมูลใหม่เริ่มได้โดยไม่มี dump
+
+ข้าม `.env` และ `.env.local` ทุกระดับ รวมถึง `.git/`, `.agents/`, `.codex/`, `.venv/`, `node_modules/`, `.next/`, ไฟล์ใน storage และ `database_seed/database.dump` หากส่งมอบเฉพาะซอร์สและคู่มือ ให้ส่งข้อมูลหรือ dump ที่ต้องย้ายแยกจาก ZIP ตามสิทธิ์ของผู้รับงาน
+
 ## 1. เปิดเว็บบนเครื่องปลายทาง
 
-1. คัดลอกหรือ clone repo ไปเครื่องปลายทาง
+1. แตก ZIP หรือ clone repo ไปเครื่องปลายทาง
 2. เปิด Docker Desktop แล้วรอให้ Docker Engine พร้อม
 3. เปิด PowerShell ในโฟลเดอร์ที่มีไฟล์ `compose.yaml` แล้วรัน
 
@@ -15,11 +21,38 @@
 
 คำสั่งนี้เปิด Frontend (Next.js), Backend (FastAPI) และ PostgreSQL ให้พร้อมกัน หน้าเว็บเรียก Backend ผ่าน `/backend` การเปิดเว็บใช้ได้ทันทีเมื่อทั้งสามบริการพร้อม ส่วน OCR ต้องเชื่อม Model Gateway ตามขั้นตอนด้านล่าง
 
+### ค่าที่ต้องตั้งใน Docker
+
+รันชุดหลักบนเครื่องตัวเองได้ด้วยค่าเริ่มต้นของ Compose หากต้องกำหนดค่าเอง ให้คัดลอก `env.compose.example` เป็น `.env` ข้าง `compose.yaml` แล้วตั้งเฉพาะรายการที่ใช้
+
+| ค่า | ตั้งเมื่อ |
+| --- | --- |
+| `DATABASE_URL` | ใช้ PostgreSQL ที่จัดเตรียมแยกจาก Compose หากใช้บริการ `db` ที่ให้มาให้เว้นไว้ |
+| `POSTGRES_PASSWORD` | ต้องการเปลี่ยนรหัสผ่านของ PostgreSQL ใน Compose ให้ตั้งก่อนสร้าง volume ครั้งแรก การแก้ค่านี้ภายหลังไม่เปลี่ยนรหัสผ่านในฐานข้อมูลเดิม |
+| `GATEWAY_URL` | ต้องการใช้ Detection และ OCR ให้ใส่ URL ฐานที่ Backend เชื่อมถึงได้ |
+| `MODEL_GATEWAY_API_KEY` | Gateway กำหนดให้ใช้ Bearer key |
+| `EXTERNAL_OCR_ENCRYPTION_KEY` | ต้องการบันทึกคีย์ OCR ภายนอก ดูวิธีสร้างใน `project_backend/env.local.example` และเก็บค่าเดิมไว้สำหรับอ่านคีย์ที่เคยบันทึก |
+| `WEB_BIND_ADDRESS`, `WEB_PORT` | ต้องการเปลี่ยน IP หรือพอร์ตเว็บจากค่าเริ่มต้น `127.0.0.1:3000` |
+
+Frontend ใน Docker ใช้ `/backend` ผ่าน proxy ที่ Dockerfile ตั้งไว้ จึงเปิดเว็บได้โดยไม่ต้องสร้างไฟล์ env แยกให้ Frontend การใช้ PostgreSQL ใน Compose ไม่ต้องตั้งค่า Neon หรือ AWS และไม่ต้องใช้ `.env.local` ที่ root
+
+หากรันแยกโดยไม่ใช้ Compose ดู [การตั้งค่า Backend และ Frontend สำหรับเครื่องนักพัฒนา](LOCAL_DEVELOPMENT.md) หลังตั้งค่าระบบแล้วให้ทำตาม [คู่มือตรวจรับด้วยมือ](docs/developer_handover/11_TESTING_DEPLOYMENT.md)
+
+ตรวจ Backend ผ่าน proxy ของ Docker โดยใช้พอร์ตเว็บที่ตั้งไว้
+
+```powershell
+Invoke-RestMethod http://localhost:3000/backend/health
+Invoke-RestMethod http://localhost:3000/backend/health/db
+Invoke-RestMethod http://localhost:3000/backend/health/models
+```
+
+`/health/models` แสดงการตั้งค่า URL ให้ลอง Detection และ OCR จากหน้าเว็บเพื่อยืนยันว่า Gateway รับคำขอและประมวลผลได้
+
 ## 2. เชื่อม Model Gateway สำหรับ OCR
 
 ### ใช้ Gateway ที่มีอยู่แล้ว
 
-สร้างไฟล์ `.env` ไว้ข้าง `compose.yaml` แล้วแทนค่าตัวอย่างด้วยค่าของ Gateway จริง
+ตั้งค่าในไฟล์ `.env` ข้าง `compose.yaml` โดยใช้ค่าของ Gateway จริง
 
 ```dotenv
 GATEWAY_URL=https://gateway.example.com
