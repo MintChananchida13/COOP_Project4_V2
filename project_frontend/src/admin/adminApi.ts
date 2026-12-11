@@ -3357,7 +3357,7 @@ const mapImageVerificationCategory = (item: Record<string, unknown>): ImageVerif
   enabled: Boolean(item.enabled),
 });
 
-export const listImageVerificationCategories = async (enabledOnly = false): Promise<ImageVerificationCategory[]> => {
+export const listImageVerificationCategories = async (enabledOnly = false): Promise<{ categories: ImageVerificationCategory[]; negativePrompts: { value: string; prompt: string }[] }> => {
   const response = await fetchWithAuth(`${ADMIN_API_BASE_URL}/admin/image-verification-categories?enabled_only=${enabledOnly ? "true" : "false"}`);
   const json = await response.json().catch(() => null);
   if (!response.ok) {
@@ -3365,7 +3365,11 @@ export const listImageVerificationCategories = async (enabledOnly = false): Prom
     throw new Error(typeof detail === "string" ? detail : `Load image categories failed with ${response.status}`);
   }
   const categories = Array.isArray(json?.data?.categories) ? json.data.categories : [];
-  return categories.map((item: Record<string, unknown>) => mapImageVerificationCategory(item));
+  const negatives = Array.isArray(json?.data?.negative_prompts) ? json.data.negative_prompts : [];
+  return {
+    categories: categories.map((item: Record<string, unknown>) => mapImageVerificationCategory(item)),
+    negativePrompts: negatives.map((item: Record<string, unknown>) => ({ value: String(item.value || ""), prompt: String(item.prompt || "") })),
+  };
 };
 
 export const createImageVerificationCategory = async (

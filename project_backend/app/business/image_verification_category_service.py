@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import threading
+import re
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from typing import Any, Dict, Iterable, List, Optional
@@ -8,7 +9,7 @@ from typing import Any, Dict, Iterable, List, Optional
 from fastapi import HTTPException
 
 from app.core.db import connect as connect_db
-from app.model_runtime.siglip_v23 import LABELS, SINGLE
+from app.model_runtime.siglip_v23 import LABELS, NEGATIVE, SINGLE
 
 
 DEFAULT_IMAGE_VERIFICATION_CATEGORIES: List[Dict[str, Any]] = [
@@ -98,8 +99,6 @@ def ensure_image_verification_categories_table(conn: Any) -> None:
             )
             """,
         )
-        placeholders = ", ".join("?" for name in SINGLE)
-        conn.execute(f"DELETE FROM image_verification_categories WHERE value NOT IN ({placeholders})", tuple(SINGLE))
         for item in DEFAULT_IMAGE_VERIFICATION_CATEGORIES:
             payload = _category_to_payload(item)
             conn.execute(
@@ -176,21 +175,25 @@ def require_image_verification_category(value: Optional[str]) -> ImageVerificati
 class ImageVerificationCategoryService:
     def list(self, enabled_only: bool = False) -> Dict[str, Any]:
         categories = [category.to_api() for category in list_image_verification_categories(enabled_only=enabled_only)]
-        return {"categories": categories}
+        return {"categories": categories, "negative_prompts": [{"value": name, "prompt": prompt} for name, prompt in NEGATIVE.items()]}
 
     def create(self, payload: Dict[str, Any]) -> Dict[str, Any]:
         category = _category_to_payload(payload)
         if not category["value"]:
             raise HTTPException(status_code=422, detail="Category value is required.")
-        if category["value"] == "other":
-            raise HTTPException(status_code=422, detail="'other' is reserved as a no-match status, not a SigLIP category.")
-        if category["value"] not in SINGLE or category["prompt"] != SINGLE[category["value"]]:
-            raise HTTPException(status_code=422, detail="SigLIP V2.3 requires one of the eight fixed positive categories and its single prompt.")
+        if not re.fullmatch(r"[a-z][a-z0-9_]*", category["value"]):
+            raise HTTPException(status_code=422, detail="Category value must use lowercase English letters, numbers, and underscores, starting with a letter.")
+        if category["value"] in {*NEGATIVE, "other", "company_logo"}:
+            raise HTTPException(status_code=422, detail="Category value is reserved by SigLIP.")
+        if category["value"] in SINGLE and category["prompt"] != SINGLE[category["value"]]:
+            raise HTTPException(status_code=422, detail="Built-in categories use a fixed prompt.")
         if not category["label"] or not category["prompt"]:
             raise HTTPException(status_code=422, detail="Category label and prompt are required.")
         conn = connect_db()
         try:
             ensure_image_verification_categories_table(conn)
+            if conn.execute("SELECT 1 FROM image_verification_categories WHERE value = ?", (category["value"],)).fetchone():
+                raise HTTPException(status_code=409, detail="Category value already exists.")
             conn.execute(
                 """
                 INSERT INTO image_verification_categories (
@@ -218,8 +221,10 @@ class ImageVerificationCategoryService:
     def update(self, value: str, payload: Dict[str, Any]) -> Dict[str, Any]:
         existing = require_image_verification_category(value)
         patch = {key: item for key, item in payload.items() if item is not None}
-        if "prompt" in patch and patch["prompt"] != SINGLE.get(value):
-            raise HTTPException(status_code=422, detail="SigLIP V2.3 uses a fixed single prompt for each category.")
+        if "prompt" in patch and value in SINGLE and patch["prompt"] != SINGLE[value]:
+            raise HTTPException(status_code=422, detail="Built-in categories use a fixed prompt.")
+        if "prompt" in patch and not str(patch["prompt"]).strip():
+            raise HTTPException(status_code=422, detail="Category prompt is required.")
         if not patch:
             return {"category": existing.to_api()}
         if "value" in patch and str(patch["value"]).strip() != value:

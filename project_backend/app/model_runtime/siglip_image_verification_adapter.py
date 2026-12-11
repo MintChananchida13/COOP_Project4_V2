@@ -113,13 +113,13 @@ def _normalize_categories(categories: List[Dict[str, Any]] | List[SiglipCategory
             continue
         if not category.value or not category.prompt:
             continue
-        if category.value not in SINGLE and category.value != "company_logo":
+        if category.value in NEGATIVE or category.value == "other":
             continue
         if category.value in seen:
             continue
         seen.add(category.value)
         normalized.append(SiglipCategoryConfig(
-            value=category.value, label=category.label or LABELS[category.value], prompt=SINGLE["emblem" if category.value == "company_logo" else category.value],
+            value=category.value, label=category.label or LABELS.get(category.value, category.value), prompt=SINGLE.get("emblem" if category.value == "company_logo" else category.value, category.prompt),
             match_threshold=category.match_threshold, margin_threshold=category.margin_threshold,
             evidence_temperature=category.evidence_temperature, enabled=category.enabled,
         ))
@@ -325,6 +325,7 @@ def _runtime_category_payloads(categories: List[SiglipCategoryConfig]) -> List[D
         if configured_item:
             payload.update({**configured_item.to_dict(), "value": name, "prompt": item["prompt"]})
         payloads.append(payload)
+    payloads.extend(item.to_dict() for item in categories if item.value not in SINGLE and item.value != "company_logo" and item.value not in NEGATIVE)
     return payloads
 
 

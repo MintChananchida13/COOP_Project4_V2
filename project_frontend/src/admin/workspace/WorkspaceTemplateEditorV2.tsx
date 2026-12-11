@@ -405,6 +405,7 @@ export default function WorkspaceTemplateEditorV2({
   const [isAutoDetecting, setIsAutoDetecting] = useState(false);
   const [draggingFieldId, setDraggingFieldId] = useState<string | null>(null);
   const [imageCategories, setImageCategories] = useState<ImageVerificationCategory[]>([]);
+  const [negativePrompts, setNegativePrompts] = useState<{ value: string; prompt: string }[]>([]);
   const [categoryError, setCategoryError] = useState("");
   const [categoryManagerOpen, setCategoryManagerOpen] = useState(false);
   const [categoryDrafts, setCategoryDrafts] = useState<Record<string, ImageVerificationCategory>>({});
@@ -424,8 +425,9 @@ export default function WorkspaceTemplateEditorV2({
   const reloadImageCategories = useCallback(async () => {
     try {
       setCategoryError("");
-      const categories = await listImageVerificationCategories(false);
+      const { categories, negativePrompts: negatives } = await listImageVerificationCategories(false);
       setImageCategories(categories);
+      setNegativePrompts(negatives);
       setCategoryDrafts(Object.fromEntries(categories.map((category) => [category.value, category])));
     } catch (error) {
       setCategoryError(error instanceof Error ? error.message : "โหลดประเภทภาพไม่สำเร็จ");
@@ -1832,6 +1834,14 @@ export default function WorkspaceTemplateEditorV2({
                   );
                 })
               )}
+              <div className="pt-2 text-[10px] font-black uppercase tracking-wider text-slate-400">Negative prompts</div>
+              <p className="text-xs text-slate-500">ใช้เปรียบเทียบกับประเภทภาพระหว่างการตรวจสอบ</p>
+              {negativePrompts.map((item) => (
+                <div key={item.value} className="rounded-xl border border-slate-200 bg-slate-50 p-3">
+                  <div className="text-xs font-black text-slate-800">{item.value}</div>
+                  <p className="mt-1 text-xs text-slate-600">{item.prompt}</p>
+                </div>
+              ))}
             </div>
 
             <div className="space-y-2 rounded-xl border border-dashed border-amber-200 bg-amber-50/50 p-3">
