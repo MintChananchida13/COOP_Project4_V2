@@ -23,6 +23,7 @@ import TemplateFieldBasicForm from "./TemplateFieldBasicForm";
 
 interface WorkspaceTemplateEditorProps {
   templateId: string;
+  initialStep?: "extraction_fields" | "verification_anchors";
   pages: WorkspacePage[];
   currentPage: number;
   onPageChange: (pageIndex: number) => void;
@@ -372,6 +373,7 @@ const ignoreToRoi = (region: IgnoreRegion, metrics: WorkspaceImageMetrics): Admi
 
 export default function WorkspaceTemplateEditorV2({
   templateId,
+  initialStep = "extraction_fields",
   pages,
   currentPage,
   onPageChange,
@@ -391,8 +393,8 @@ export default function WorkspaceTemplateEditorV2({
   testModeLabel = "Test Mode",
   onBackToAdjust,
 }: WorkspaceTemplateEditorProps) {
-  const [step, setStep] = useState<EditorStep>("extraction_fields");
-  const [mode, setMode] = useState<EditorMode>("extraction_fields");
+  const [step, setStep] = useState<EditorStep>(initialStep);
+  const [mode, setMode] = useState<EditorMode>(initialStep);
   const [selectedId, setSelectedId] = useState<number | null>(null);
   const [imageMetrics, setImageMetrics] = useState<WorkspaceImageMetrics>(DEFAULT_WORKSPACE_IMAGE_METRICS);
   const [testStatus, setTestStatus] = useState("");

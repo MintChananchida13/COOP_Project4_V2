@@ -95,7 +95,7 @@ export default function AdminTemplateEditPage({ templateId }: { templateId: stri
   const [saveStatus, setSaveStatus] = useState("");
   const [showUpdateSuccessDialog, setShowUpdateSuccessDialog] = useState(false);
   const [currentPage, setCurrentPage] = useState(0);
-  const [editorStage, setEditorStage] = useState<AdminEditorStage>("adjust");
+  const [editorStage, setEditorStage] = useState<AdminEditorStage>(() => searchParams.get("stage") === "verification" ? "roi" : "adjust");
   const [adjustPageConfigs, setAdjustPageConfigs] = useState<AdminAdjustPageConfig[]>([]);
   const localFieldSequenceRef = useRef(0);
   const fieldUpdateSequenceRef = useRef(new Map<string, number>());
@@ -885,6 +885,7 @@ export default function AdminTemplateEditPage({ templateId }: { templateId: stri
           ) : editorStage === "roi" ? (
             <WorkspaceTemplateEditor
               templateId={templateId}
+              initialStep={searchParams.get("stage") === "verification" ? "verification_anchors" : "extraction_fields"}
               pages={workspacePages}
               currentPage={Math.max(0, adjustPageIndices.indexOf(safeCurrentPage))}
               onPageChange={(index) => setCurrentPage(adjustPageIndices[index] ?? 0)}
