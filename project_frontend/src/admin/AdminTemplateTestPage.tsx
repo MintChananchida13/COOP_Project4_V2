@@ -1081,7 +1081,7 @@ export default function AdminTemplateTestPage({ templateId }: { templateId: stri
             )}
           </div>
 
-          <div className="space-y-3">
+          <div className="flex flex-col gap-3 lg:pb-3">
             {detectionTestError && <p className="rounded-xl bg-red-50 p-3 text-xs font-black text-red-700">{detectionTestError}</p>}
             {detectionTestAction && (
               <div className="rounded-xl border border-indigo-100 bg-indigo-50 p-4">
@@ -1127,19 +1127,19 @@ export default function AdminTemplateTestPage({ templateId }: { templateId: stri
                 )}
               </div>
             )}
+            {detectionTestPassed && !detectionTestAction && (
+              <div className="mt-auto flex justify-end">
+                <button
+                  type="button"
+                  onClick={() => goToValidationStep(4)}
+                  className="inline-flex w-full items-center justify-center rounded-xl bg-emerald-600 px-6 py-2 text-xs font-black text-white hover:bg-emerald-700 sm:w-48"
+                >
+                  ยืนยัน
+                </button>
+              </div>
+            )}
           </div>
         </div>
-        {detectionTestPassed && !detectionTestAction && (
-          <div className="mt-4 flex justify-end">
-            <button
-              type="button"
-              onClick={() => goToValidationStep(4)}
-              className="inline-flex items-center justify-center rounded-xl bg-emerald-600 px-4 py-2 text-xs font-black text-white hover:bg-emerald-700"
-            >
-              ยืนยัน
-            </button>
-          </div>
-        )}
       </section>
       )}
 
