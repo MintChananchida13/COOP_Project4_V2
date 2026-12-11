@@ -1030,15 +1030,6 @@ export default function AdminTemplateTestPage({ templateId }: { templateId: stri
             title="ทดสอบการจับคู่ Template กับเอกสารใหม่"
             subtitle="เปรียบเทียบ Draft นี้กับ Template ที่ active ด้วย Text/Image Anchors และตรวจอันดับก่อน Publish"
           />
-          {detectionTestPassed && !detectionTestAction && (
-            <button
-              type="button"
-              onClick={() => goToValidationStep(4)}
-              className="inline-flex items-center justify-center rounded-xl bg-emerald-600 px-4 py-2 text-xs font-black text-white hover:bg-emerald-700"
-            >
-              ยืนยัน
-            </button>
-          )}
         </div>
 
         <div className="mt-4 grid gap-4 lg:grid-cols-[280px_minmax(0,1fr)]">
@@ -1138,6 +1129,17 @@ export default function AdminTemplateTestPage({ templateId }: { templateId: stri
             )}
           </div>
         </div>
+        {detectionTestPassed && !detectionTestAction && (
+          <div className="mt-4 flex justify-end">
+            <button
+              type="button"
+              onClick={() => goToValidationStep(4)}
+              className="inline-flex items-center justify-center rounded-xl bg-emerald-600 px-4 py-2 text-xs font-black text-white hover:bg-emerald-700"
+            >
+              ยืนยัน
+            </button>
+          </div>
+        )}
       </section>
       )}
 
