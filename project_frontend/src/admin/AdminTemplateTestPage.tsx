@@ -1030,17 +1030,15 @@ export default function AdminTemplateTestPage({ templateId }: { templateId: stri
             title="ทดสอบการจับคู่ Template กับเอกสารใหม่"
             subtitle="เปรียบเทียบ Draft นี้กับ Template ที่ active ด้วย Text/Image Anchors และตรวจอันดับก่อน Publish"
           />
-          <button
-            type="button"
-            onClick={handleRunDetectionTest}
-            disabled={!canRunDetectionTest}
-            className="inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-2 text-xs font-black text-white shadow-sm disabled:bg-slate-300 disabled:text-slate-500"
-          >
-            {detectionTestAction && <Loader2 size={14} className="animate-spin" />}
-            {detectionTestAction
-              ? "กำลังตรวจ Text/Image Anchors"
-              : "Run Detection Test"}
-          </button>
+          {detectionTestPassed && !detectionTestAction && (
+            <button
+              type="button"
+              onClick={() => goToValidationStep(4)}
+              className="inline-flex items-center justify-center rounded-xl bg-emerald-600 px-4 py-2 text-xs font-black text-white hover:bg-emerald-700"
+            >
+              ยืนยัน
+            </button>
+          )}
         </div>
 
         <div className="mt-4 grid gap-4 lg:grid-cols-[280px_minmax(0,1fr)]">
@@ -1076,6 +1074,15 @@ export default function AdminTemplateTestPage({ templateId }: { templateId: stri
                 PNG, JPEG, WebP หรือ PDF
               </div>
             )}
+            <button
+              type="button"
+              onClick={handleRunDetectionTest}
+              disabled={!canRunDetectionTest}
+              className="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-2 text-xs font-black text-white shadow-sm disabled:bg-slate-300 disabled:text-slate-500"
+            >
+              {detectionTestAction && <Loader2 size={14} className="animate-spin" />}
+              {detectionTestAction ? "กำลังตรวจ Text/Image Anchors" : "Run Detection Test"}
+            </button>
             {!stepTwoCompleted && (
               <p className="mt-3 rounded-lg bg-amber-50 p-2.5 text-[11px] font-bold text-amber-700">
                 ต้องตรวจความพร้อม Anchors ให้ผ่านก่อนจึงจะทดสอบเอกสารใหม่ได้
